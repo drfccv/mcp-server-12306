@@ -6,12 +6,12 @@
     "url": "https://github.com/drfccv/mcp-server-12306",
     "source": "github"
   },
-  "version": "0.5.0.post20261123",
+  "version": "0.5.0.post20261201",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "mcp-server-12306",
-      "version": "0.5.0.post20261123",
+      "version": "0.5.0.post20261201",
       "transport": {
         "type": "stdio"
       }
