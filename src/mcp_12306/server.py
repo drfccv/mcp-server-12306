@@ -30,6 +30,7 @@ from .services.ticket_service import (
     query_transfer_validated,
     get_current_time_validated,
     SERVER_NAME,
+    SERVER_VERSION,
 )
 
 logger = logging.getLogger(__name__)
@@ -114,6 +115,7 @@ async def call_tool(
 # 创建 MCP Server 实例（mcp v2：handler 通过构造参数注册）
 server = Server(
     SERVER_NAME,
+    version=SERVER_VERSION,
     on_list_tools=list_tools,
     on_call_tool=call_tool,
 )
