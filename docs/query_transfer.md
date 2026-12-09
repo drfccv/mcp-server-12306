@@ -47,27 +47,43 @@
       "wait_time": "00:30",
       "segments": [
         {
-          "train_no": "G1234",
+          "train_code": "G1234",
           "from_station": "九江",
           "to_station": "南昌",
           "start_time": "08:00",
           "arrive_time": "08:30",
           "duration": "00:30",
           "seats": {
-            "second_class": "有",
-            "no_seat": "有"
+            "二等座": "有",
+            "无座": "有"
+          },
+          "prices": {
+            "二等座": "23.0",
+            "无座": "23.0"
+          },
+          "discounts": {
+            "二等座": "9.0折",
+            "无座": "9.0折"
           }
         },
         {
-          "train_no": "G5678",
+          "train_code": "G5678",
           "from_station": "南昌",
           "to_station": "永修",
           "start_time": "09:00",
           "arrive_time": "09:40",
           "duration": "00:40",
           "seats": {
-            "second_class": "15",
-            "no_seat": "有"
+            "二等座": "15",
+            "无座": "有"
+          },
+          "prices": {
+            "二等座": "15.0",
+            "无座": "15.0"
+          },
+          "discounts": {
+            "二等座": "无折扣",
+            "无座": "无折扣"
           }
         }
       ]
@@ -87,10 +103,12 @@
   - `total_duration`: 总历时
   - `wait_time`: 等候时间
   - `segments`: 车次段列表（两段）
-    - `train_no`: 车次号
+    - `train_code`: 车次号
     - `from_station`: 出发站
     - `to_station`: 到达站
     - `start_time`: 出发时间
     - `arrive_time`: 到达时间
     - `duration`: 历时
     - `seats`: 座位余票信息
+    - `prices`: 各席别实时执行票价（单位：元，已含浮动折扣）
+    - `discounts`: 各席别折扣信息（如 `"9.1折"`），无折扣时为 `无折扣`

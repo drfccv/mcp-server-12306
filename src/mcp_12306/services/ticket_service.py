@@ -131,7 +131,7 @@ def parse_ticket_string(ticket_str: str, query: dict) -> dict | None:
 MCP_TOOLS = [
     {
         "name": "query-tickets",
-        "description": "官方12306余票/车次/座席/时刻一站式查询。输入出发站、到达站、日期，返回所有可购车次、时刻、历时、各席别余票等详细信息。支持中文名、三字码。\n\n【智能筛选指南】返回结果通常包含出发/到达城市的所有相关车站（如北京/北京西/北京南）。请根据用户输入语境灵活处理：\n1. 用户仅输入城市名（如'九江'）：请展示所有相关站点的车次，不要过滤。\n2. 用户指定具体车站（如'九江站'）：优先展示匹配车站的车次，但若其他同城车站有更优方案（如时间更短、有票），也应作为补充选项提供。\n请避免机械地仅通过字符串匹配过滤车次，以免遗漏用户可能感兴趣的出行方案。",
+        "description": "【推荐入口】官方12306余票/车次/座席/时刻/实时票价一站式查询。输入出发站、到达站、日期，返回所有可购车次、时刻、历时、各席别余票及折后实时票价（prices/discounts）。支持中文名、三字码。常规查票、问价一律优先用本工具；仅当需要公布原价对照或按车次过滤票价时，再用 query-ticket-price。\n\n【智能筛选指南】返回结果通常包含出发/到达城市的所有相关车站（如北京/北京西/北京南）。请根据用户输入语境灵活处理：\n1. 用户仅输入城市名（如'九江'）：请展示所有相关站点的车次，不要过滤。\n2. 用户指定具体车站（如'九江站'）：优先展示匹配车站的车次，但若其他同城车站有更优方案（如时间更短、有票），也应作为补充选项提供。\n请避免机械地仅通过字符串匹配过滤车次，以免遗漏用户可能感兴趣的出行方案。",
         "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
             "type": "object",
@@ -148,7 +148,7 @@ MCP_TOOLS = [
     },
     {
         "name": "query-ticket-price",
-        "description": "查询火车票价信息。输入出发站、到达站、日期，返回各车次的票价详情。支持指定车次号过滤。\n\n【智能筛选指南】返回结果通常包含出发/到达城市的所有相关车站（如北京/北京西/北京南）。请根据用户输入语境灵活处理：\n1. 用户仅输入城市名（如'九江'）：请展示所有相关站点的车次，不要过滤。\n2. 用户指定具体车站（如'九江站'）：优先展示匹配车站的车次，但若其他同城车站有更优方案（如时间更短、有票），也应作为补充选项提供。\n请避免机械地仅通过字符串匹配过滤车次，以免遗漏用户可能感兴趣的出行方案。",
+        "description": "票价专项对照查询：返回各车次的实际执行票价（prices，含浮动折扣）、公布原价（public_prices）与折扣率（discounts），支持指定车次号过滤。仅用于需要公布原价／列车类型／单车次票价的场景；常规查票与问价请优先使用 query-tickets（同样返回实时票价，且少一次请求）。\n\n【智能筛选指南】返回结果通常包含出发/到达城市的所有相关车站（如北京/北京西/北京南）。请根据用户输入语境灵活处理：\n1. 用户仅输入城市名（如'九江'）：请展示所有相关站点的车次，不要过滤。\n2. 用户指定具体车站（如'九江站'）：优先展示匹配车站的车次，但若其他同城车站有更优方案（如时间更短、有票），也应作为补充选项提供。\n请避免机械地仅通过字符串匹配过滤车次，以免遗漏用户可能感兴趣的出行方案。",
         "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
             "type": "object",
@@ -158,7 +158,7 @@ MCP_TOOLS = [
                 "to_station": {"type": "string", "title": "到达站", "minLength": 1},
                 "train_date": {"type": "string", "title": "出发日期", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
                 "train_code": {"type": "string", "title": "车次号（可选）", "description": "指定车次号（如G123），若提供则只返回该车次信息"},
-                "purpose_codes": {"type": "string", "title": "乘客类型", "description": "ADULT=成人, 0X=学生", "default": "ADULT"}
+                "purpose_codes": {"type": "string", "title": "乘客类型", "description": "ADULT=成人（默认）；0X=学生（12306 公布票价接口未区分，当前返回与成人相同金额）", "default": "ADULT"}
             },
             "required": ["from_station", "to_station", "train_date"],
             "additionalProperties": False
@@ -182,7 +182,7 @@ MCP_TOOLS = [
     },
     {
         "name": "query-transfer",
-        "description": "官方中转换乘方案查询。输入出发站、到达站、日期，可选中转站/无座/学生票，自动分页抓取全部中转方案，输出每段车次、时刻、余票、等候时间、总历时等详细信息。",
+        "description": "官方中转换乘方案查询。输入出发站、到达站、日期，可选中转站/无座/学生票，自动分页抓取全部中转方案，输出每段车次、时刻、余票、折后实时票价（prices/discounts）、等候时间、总历时等详细信息。",
         "inputSchema": {
             "$schema": "http://json-schema.org/draft-07/schema#",
             "type": "object",
@@ -330,11 +330,78 @@ def _extract_seats(record: dict, mapping: dict[str, str], *, exclude: str | None
 
 
 def _format_price(raw: str) -> str:
-    """将 12306 原始价格（单位：分）格式化为元。"""
+    """将 12306 原始价格（单位：0.1 元）格式化为元。"""
     if raw.isdigit():
         price_str = str(int(raw))
         return f"0.{price_str}" if len(price_str) == 1 else f"{price_str[:-1]}.{price_str[-1]}"
     return raw
+
+
+# yp_info_new / yp_info 席别代码 → 输出键名
+_SEAT_CODE_MAP = {
+    "9": "商务座",
+    "P": "特等座",
+    "D": "优选一等座",
+    "M": "一等座",
+    "O": "二等座",
+    "S": "二等包座",
+    "6": "高级软卧",
+    "A": "高级动卧",
+    "4": "软卧",
+    "I": "一等卧",
+    "F": "动卧",
+    "3": "硬卧",
+    "J": "二等卧",
+    "2": "软座",
+    "1": "硬座",
+}
+
+
+def _format_discount(raw: str) -> str:
+    """将 12306 三位折扣码（如 084）格式化为折扣文案。"""
+    if not raw.isdigit():
+        return ""
+    value = int(raw)
+    return "无折扣" if value >= 100 else f"{value / 10:.1f}折"
+
+
+def _parse_discounts(discount_info: str) -> dict[str, str]:
+    """解析 seat_discount_info：每 5 位一段（席别代码 + 1 位标志 + 3 位折扣）。
+
+    席别代码为 ``W`` 时表示无座。
+    """
+    discounts: dict[str, str] = {}
+    for i in range(0, len(discount_info) - 4, 5):
+        chunk = discount_info[i:i + 5]
+        code, text = chunk[0], _format_discount(chunk[2:5])
+        name = "无座" if code == "W" else _SEAT_CODE_MAP.get(code)
+        if name and text:
+            discounts[name] = text
+    return discounts
+
+
+def _parse_realtime_prices(
+    yp_info: str, discount_info: str = ""
+) -> tuple[dict[str, str], dict[str, str]]:
+    """解析 yp_info_new / yp_info 中的实时执行票价与折扣。
+
+    每 10 位一段：席别代码(1) + 票价/角(5) + 余票数(4)；
+    余票数 >= 3000 表示该段为无座。
+    """
+    prices: dict[str, str] = {}
+    for i in range(0, len(yp_info) - 9, 10):
+        chunk = yp_info[i:i + 10]
+        code, price_raw, num_raw = chunk[0], chunk[1:6], chunk[6:10]
+        if not price_raw.isdigit() or int(price_raw) == 0:
+            continue
+        name = (
+            "无座"
+            if num_raw.isdigit() and int(num_raw) >= 3000
+            else _SEAT_CODE_MAP.get(code)
+        )
+        if name:
+            prices[name] = _format_price(price_raw)
+    return prices, _parse_discounts(discount_info)
 
 
 # 余票查询座位字段 → 输出键名映射
@@ -529,6 +596,8 @@ async def query_tickets_validated(args: dict) -> list:
         trains_list = []
         for ticket, ticket_str in zip(tickets, tickets_data):
             from_station_name = to_station_name = from_code_actual = to_code_actual = None
+            prices: dict[str, str] = {}
+            discounts: dict[str, str] = {}
             if ticket_str:
                 parts = ticket_str.split("|")
                 from_code_actual = parts[6] if len(parts) > 6 else None
@@ -537,6 +606,10 @@ async def query_tickets_validated(args: dict) -> list:
                 to_station_obj = await station_service.get_station_by_code(to_code_actual) if to_code_actual else None
                 from_station_name = from_station_obj.name if from_station_obj else (from_code_actual or "未知")
                 to_station_name = to_station_obj.name if to_station_obj else (to_code_actual or "未知")
+                prices, discounts = _parse_realtime_prices(
+                    parts[39] if len(parts) > 39 else "",
+                    parts[54] if len(parts) > 54 else "",
+                )
 
             trains_list.append({
                 "train_no": ticket["train_no"],
@@ -548,6 +621,8 @@ async def query_tickets_validated(args: dict) -> list:
                 "arrive_time": ticket["arrive_time"],
                 "duration": ticket["duration"],
                 "seats": _extract_seats(ticket, _SEAT_FIELD_MAP),
+                "prices": prices,
+                "discounts": discounts,
             })
 
         return _ok(
@@ -882,8 +957,13 @@ async def query_transfer_validated(args: dict) -> list:
                 if len(full_list) < 2:
                     continue
 
-                segments = [
-                    {
+                segments = []
+                for seg in full_list:
+                    prices, discounts = _parse_realtime_prices(
+                        seg.get("yp_info") or "",
+                        seg.get("seat_discount_info") or "",
+                    )
+                    segments.append({
                         "train_code": seg.get("station_train_code", ""),
                         "from_station": seg.get("from_station_name", ""),
                         "to_station": seg.get("to_station_name", ""),
@@ -891,9 +971,9 @@ async def query_transfer_validated(args: dict) -> list:
                         "arrive_time": seg.get("arrive_time", ""),
                         "duration": seg.get("lishi", ""),
                         "seats": _extract_seats(seg, _TRANSFER_SEAT_MAP, exclude="--"),
-                    }
-                    for seg in full_list
-                ]
+                        "prices": prices,
+                        "discounts": discounts,
+                    })
 
                 transfers_list.append({
                     "middle_station": item.get("middle_station_name") or (full_list[0].get("to_station_name", "") if full_list else ""),
@@ -960,13 +1040,37 @@ async def query_ticket_price_validated(args: dict) -> list:
                     detail=resp.text[:200],
                 )
             try:
-                return resp.json()
+                json_data = resp.json()
             except ValueError as e:
                 logger.error(f"12306响应解析失败: {e}")
                 raise ApiError("12306响应解析失败", detail=str(e)) from e
 
+            # 余票接口携带折后实价，失败时回退公布原价
+            realtime_map: dict[str, tuple[dict[str, str], dict[str, str]]] = {}
+            try:
+                left_resp = await client.get(
+                    HTTP_URLS["query_left_ticket"],
+                    headers=HTTP_HEADERS.copy(),
+                    params=params,
+                )
+                if is_12306_error_response(left_resp):
+                    logger.warning(f"12306余票接口返回异常，回退公布票价: {left_resp.status_code}")
+                else:
+                    result = left_resp.json().get("data", {}).get("result", []) or []
+                    for ticket_str in result:
+                        parts = ticket_str.split("|")
+                        if len(parts) > 39:
+                            realtime_map[parts[3]] = _parse_realtime_prices(
+                                parts[39],
+                                parts[54] if len(parts) > 54 else "",
+                            )
+            except (*_NETWORK_ERRORS, ValueError, KeyError) as e:
+                logger.warning(f"获取实时票价失败，回退公布票价: {e}")
+
+            return json_data, realtime_map
+
         try:
-            json_data = await _request_with_retry("票价查询", _fetch_prices)
+            json_data, realtime_map = await _request_with_retry("票价查询", _fetch_prices)
         except RetryExhaustedError as e:
             return _err(str(e))
         except ApiError as e:
@@ -981,6 +1085,12 @@ async def query_ticket_price_validated(args: dict) -> list:
             current_train_code = dto.get("station_train_code", "")
             if train_code and current_train_code != train_code:
                 continue
+            public_prices = {
+                name: _format_price(dto[key])
+                for key, name in _PRICE_FIELD_MAP.items()
+                if (val := dto.get(key)) and val != "--"
+            }
+            realtime_prices, discounts = realtime_map.get(current_train_code, ({}, {}))
             result_data.append({
                 "train_no": dto.get("train_no"),
                 "train_code": current_train_code,
@@ -990,11 +1100,9 @@ async def query_ticket_price_validated(args: dict) -> list:
                 "arrive_time": dto.get("arrive_time"),
                 "duration": dto.get("lishi"),
                 "train_class_name": dto.get("train_class_name"),
-                "prices": {
-                    name: _format_price(dto[key])
-                    for key, name in _PRICE_FIELD_MAP.items()
-                    if (val := dto.get(key)) and val != "--"
-                },
+                "prices": {**public_prices, **realtime_prices},
+                "public_prices": public_prices,
+                "discounts": discounts,
             })
 
         return _ok(

@@ -45,8 +45,8 @@
 
 | 类别 | 能力 |
 |------|------|
-| 🎫 **余票查询** | 余票 / 车次 / 座席 / 时刻一站式查询，支持按车次过滤 |
-| 💰 **票价查询** | 实时查询各车次各席别票价（商务座 → 无座全覆盖） |
+| 🎫 **余票查询** | 余票 / 车次 / 座席 / 时刻 / 折后实时票价一站式查询（推荐入口） |
+| 💰 **票价对照** | 公布原价（全价基准）与折后执行价对照、折扣率、单车次过滤 |
 | 🏙️ **车站搜索** | 全国 3400+ 车站，支持中文 / 拼音 / 简拼 / 三字码模糊搜索 |
 | 🔄 **中转换乘** | 官方换乘方案自动分页抓取，返回完整路径与等待时间 |
 | 🛤️ **经停查询** | 查询指定列车全部经停站与到发时刻 |
@@ -187,8 +187,8 @@ docker run -d -p 8080:8000 \
 
 | 工具名 | 功能 | 必填参数 |
 |--------|------|----------|
-| `query-tickets` | 余票 / 车次 / 座席 / 时刻一站式查询 | `from_station`、`to_station`、`train_date` |
-| `query-ticket-price` | 实时查询车次票价 | `from_station`、`to_station`、`train_date` |
+| `query-tickets` | 余票 / 车次 / 座席 / 时刻 / 实时票价一站式查询（**推荐入口**） | `from_station`、`to_station`、`train_date` |
+| `query-ticket-price` | 票价专项：公布原价 vs 折后执行价对照，支持车次过滤 | `from_station`、`to_station`、`train_date` |
 | `search-stations` | 车站模糊搜索（中文 / 拼音 / 简拼 / 三字码） | `query` |
 | `query-transfer` | 中转换乘方案查询 | `from_station`、`to_station`、`train_date` |
 | `get-train-route-stations` | 查询列车经停站及时刻表 | `train_no`、`from_station`、`to_station`、`train_date` |
@@ -278,8 +278,8 @@ uv run twine upload dist/*
 
 | 文档 | 内容 |
 |------|------|
-| [query_tickets.md](./docs/query_tickets.md) | 余票 / 车次 / 座席 / 时刻一站式查询 |
-| [query_ticket_price.md](./docs/query_ticket_price.md) | 实时票价查询 |
+| [query_tickets.md](./docs/query_tickets.md) | 余票 / 车次 / 座席 / 时刻 / 实时票价一站式查询（推荐入口） |
+| [query_ticket_price.md](./docs/query_ticket_price.md) | 票价专项：公布原价与折后执行价对照 |
 | [search_stations.md](./docs/search_stations.md) | 车站智能搜索 |
 | [query_transfer.md](./docs/query_transfer.md) | 中转换乘方案 |
 | [get_train_route_stations.md](./docs/get_train_route_stations.md) | 列车经停站查询 |
